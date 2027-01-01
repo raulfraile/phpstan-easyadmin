@@ -1,4 +1,8 @@
-# PHPStan extension for EasyAdmin
+<p align="center">
+  <img src="doc/images/logo.svg" width="128" height="128" alt="">
+</p>
+
+<h1 align="center">PHPStan extension for EasyAdmin</h1>
 
 A [PHPStan](https://phpstan.org) extension that finds mistakes in [EasyAdmin](https://github.com/EasyCorp/EasyAdminBundle)
 backends that PHP accepts: fields and actions that do not exist, and actions that look protected and are not.
