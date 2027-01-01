@@ -1,0 +1,4 @@
+parameters:
+    easyadmin:
+        version: 4.29.16
+        protectedRoutes: [app_admin_firewall_*]

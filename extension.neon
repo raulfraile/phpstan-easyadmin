@@ -1,0 +1,85 @@
+parameters:
+    easyadmin:
+        # Version of EasyAdmin, such as 5.10.0. By default, the installed one
+        version: null
+        # Routes that access_control protects in security.yaml, such as app_report_*
+        protectedRoutes: []
+        rules:
+            unknownField: true
+            unknownProperty: true
+            unknownAction: true
+            missingRoute: true
+            hiddenOnly: true
+            changesWithLink: true
+            sensitiveField: true
+
+parametersSchema:
+    easyadmin: structure([
+        version: schema(string(), nullable())
+        protectedRoutes: listOf(string())
+        rules: structure([
+            unknownField: bool()
+            unknownProperty: bool()
+            unknownAction: bool()
+            missingRoute: bool()
+            hiddenOnly: bool()
+            changesWithLink: bool()
+            sensitiveField: bool()
+        ])
+    ])
+
+services:
+    -
+        class: PHPStanEasyAdmin\EasyAdmin
+        arguments:
+            version: %easyadmin.version%
+    - PHPStanEasyAdmin\Entity\Properties
+    -
+        class: PHPStanEasyAdmin\Crud\Entities
+        arguments:
+            parser: @defaultAnalysisParser
+    - PHPStanEasyAdmin\Rule\UnknownFieldRule
+    - PHPStanEasyAdmin\Rule\UnknownPropertyRule
+    - PHPStanEasyAdmin\Rule\UnknownActionRule
+    -
+        class: PHPStanEasyAdmin\Rule\LinkedMethodRule
+        arguments:
+            unknownAction: %easyadmin.rules.unknownAction%
+            missingRoute: %easyadmin.rules.missingRoute%
+    - PHPStanEasyAdmin\Rule\HiddenActionRule
+    -
+        class: PHPStanEasyAdmin\Rule\HiddenRouteRule
+        arguments:
+            protectedRoutes: %easyadmin.protectedRoutes%
+    - PHPStanEasyAdmin\Rule\ChangesWithLinkRule
+    - PHPStanEasyAdmin\Rule\SensitiveFieldRule
+    -
+        class: PHPStanEasyAdmin\Collector\ActionNameCollector
+        tags: [phpstan.collector]
+    -
+        class: PHPStanEasyAdmin\Collector\ActionUseCollector
+        tags: [phpstan.collector]
+    -
+        class: PHPStanEasyAdmin\Collector\RouteCollector
+        tags: [phpstan.collector]
+    -
+        class: PHPStanEasyAdmin\Collector\RestrictedLinkCollector
+        tags: [phpstan.collector]
+
+conditionalTags:
+    PHPStanEasyAdmin\Rule\UnknownFieldRule:
+        phpstan.rules.rule: %easyadmin.rules.unknownField%
+    PHPStanEasyAdmin\Rule\UnknownPropertyRule:
+        phpstan.rules.rule: %easyadmin.rules.unknownProperty%
+    PHPStanEasyAdmin\Rule\UnknownActionRule:
+        phpstan.rules.rule: %easyadmin.rules.unknownAction%
+    PHPStanEasyAdmin\Rule\LinkedMethodRule:
+        phpstan.rules.rule: true
+    PHPStanEasyAdmin\Rule\HiddenActionRule:
+        phpstan.rules.rule: %easyadmin.rules.hiddenOnly%
+    PHPStanEasyAdmin\Rule\HiddenRouteRule:
+        phpstan.rules.rule: %easyadmin.rules.hiddenOnly%
+    PHPStanEasyAdmin\Rule\ChangesWithLinkRule:
+        phpstan.rules.rule: %easyadmin.rules.changesWithLink%
+    PHPStanEasyAdmin\Rule\SensitiveFieldRule:
+        phpstan.rules.rule: %easyadmin.rules.sensitiveField%

@@ -1,0 +1,19 @@
+includes:
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - extension.neon
+
+parameters:
+    level: max
+    phpVersion:
+        min: 80100
+        max: 80600
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/*/data/*
+    ignoreErrors:
+        # The tests run all the rules together
+        -
+            identifiers: [phpstanApi.constructor, phpstanApi.method, phpstanApi.instanceofAssumption]
+            path: tests/Rule/ExampleTestCase.php
